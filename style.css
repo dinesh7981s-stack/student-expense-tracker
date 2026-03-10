@@ -1,0 +1,132 @@
+/* General Page Styling */
+
+body{
+font-family: Arial, sans-serif;
+background-color:#f4f6f9;
+margin:0;
+padding:0;
+}
+
+/* Sidebar */
+
+.sidebar{
+height:100vh;
+background:#1e1e2f;
+color:white;
+padding:20px;
+position:fixed;
+width:200px;
+}
+
+.sidebar h4{
+text-align:center;
+margin-bottom:30px;
+}
+
+.sidebar a{
+color:white;
+text-decoration:none;
+display:block;
+padding:10px;
+margin:5px 0;
+border-radius:5px;
+transition:0.3s;
+}
+
+.sidebar a:hover{
+background:#34344a;
+}
+
+/* Main Content */
+
+.main-content{
+margin-left:220px;
+padding:30px;
+}
+
+/* Dashboard Cards */
+
+.card{
+border-radius:10px;
+border:none;
+transition:0.3s;
+}
+
+.card:hover{
+transform:scale(1.03);
+}
+
+.card-body{
+text-align:center;
+}
+
+.card h5{
+font-weight:bold;
+}
+
+.card p{
+font-size:20px;
+color:#333;
+}
+
+/* Input Fields */
+
+input, select{
+border-radius:5px;
+border:1px solid #ccc;
+padding:8px;
+}
+
+/* Buttons */
+
+button{
+border-radius:5px;
+}
+
+/* Table */
+
+table{
+background:white;
+}
+
+table th{
+background:#007bff;
+color:white;
+text-align:center;
+}
+
+table td{
+text-align:center;
+}
+
+/* Chart Section */
+
+canvas{
+background:white;
+padding:15px;
+border-radius:10px;
+margin-top:20px;
+}
+
+/* Budget Warning */
+
+#budgetWarning{
+font-weight:bold;
+font-size:16px;
+}
+
+/* Responsive Design */
+
+@media screen and (max-width:768px){
+
+.sidebar{
+width:100%;
+height:auto;
+position:relative;
+}
+
+.main-content{
+margin-left:0;
+}
+
+}

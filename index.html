@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Expense Tracker</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+background:#f4f6f9;
+font-family:Arial;
+}
+
+.sidebar{
+height:100vh;
+background:#1e1e2f;
+color:white;
+padding:20px;
+}
+
+.sidebar a{
+color:white;
+text-decoration:none;
+display:block;
+margin:10px 0;
+}
+
+.card{
+border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container-fluid">
+
+<div class="row">
+
+<!-- Sidebar -->
+
+<div class="col-2 sidebar">
+
+<h4>Expense Tracker</h4>
+
+<a href="#">Dashboard</a>
+<a href="#">Analytics</a>
+<a href="#">Budget</a>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="col-10 p-4">
+
+<h2>Dashboard</h2>
+
+<div class="row mb-4">
+
+<div class="col-md-4">
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<h5>Total Expense</h5>
+
+<p id="totalExpense">₹0</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<h5>Budget</h5>
+
+<p id="budgetDisplay">₹0</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<h5>Remaining</h5>
+
+<p id="remainingBalance">₹0</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- Budget -->
+
+<h4>Set Monthly Budget</h4>
+
+<input type="number" id="budgetInput" class="form-control w-25 mb-3" placeholder="Enter Budget">
+
+<button class="btn btn-success mb-3" onclick="setBudget()">Set Budget</button>
+
+<p id="budgetWarning" style="color:red;"></p>
+
+<!-- Add Expense -->
+
+<h4>Add Expense</h4>
+
+<div class="row mb-3">
+
+<div class="col-md-3">
+
+<input type="text" id="name" class="form-control" placeholder="Expense Name">
+
+</div>
+
+<div class="col-md-3">
+
+<input type="number" id="amount" class="form-control" placeholder="Amount">
+
+</div>
+
+<div class="col-md-3">
+
+<select id="category" class="form-control">
+
+<option>Food</option>
+<option>Travel</option>
+<option>Books</option>
+<option>Entertainment</option>
+<option>Others</option>
+
+</select>
+
+</div>
+
+<div class="col-md-3">
+
+<button class="btn btn-primary" onclick="addExpense()">Add Expense</button>
+
+</div>
+
+</div>
+
+<!-- Table -->
+
+<h4>Expense List</h4>
+
+<table class="table table-bordered">
+
+<thead>
+
+<tr>
+<th>Name</th>
+<th>Amount</th>
+<th>Category</th>
+<th>Action</th>
+</tr>
+
+</thead>
+
+<tbody id="expenseList"></tbody>
+
+</table>
+
+<!-- Chart -->
+
+<h4>Expense Analytics</h4>
+
+<canvas id="expenseChart"></canvas>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+let budget = localStorage.getItem("budget") || 0;
+
+document.getElementById("budgetDisplay").innerText = "₹"+budget;
+
+let chart;
+
+function setBudget(){
+
+budget = document.getElementById("budgetInput").value;
+
+localStorage.setItem("budget",budget);
+
+document.getElementById("budgetDisplay").innerText = "₹"+budget;
+
+displayExpenses();
+
+}
+
+function addExpense(){
+
+let name=document.getElementById("name").value;
+
+let amount=document.getElementById("amount").value;
+
+let category=document.getElementById("category").value;
+
+if(name=="" || amount==""){
+
+alert("Enter all fields");
+
+return;
+
+}
+
+let expense={name,amount,category};
+
+expenses.push(expense);
+
+localStorage.setItem("expenses",JSON.stringify(expenses));
+
+displayExpenses();
+
+document.getElementById("name").value="";
+document.getElementById("amount").value="";
+
+}
+
+function deleteExpense(index){
+
+expenses.splice(index,1);
+
+localStorage.setItem("expenses",JSON.stringify(expenses));
+
+displayExpenses();
+
+}
+
+function displayExpenses(){
+
+let table=document.getElementById("expenseList");
+
+table.innerHTML="";
+
+let total=0;
+
+expenses.forEach((expense,index)=>{
+
+let row=table.insertRow();
+
+row.insertCell(0).innerText=expense.name;
+
+row.insertCell(1).innerText=expense.amount;
+
+row.insertCell(2).innerText=expense.category;
+
+let btn=document.createElement("button");
+
+btn.innerText="Delete";
+
+btn.className="btn btn-danger btn-sm";
+
+btn.onclick=function(){
+
+deleteExpense(index);
+
+};
+
+row.insertCell(3).appendChild(btn);
+
+total+=Number(expense.amount);
+
+});
+
+document.getElementById("totalExpense").innerText="₹"+total;
+
+let remaining = budget-total;
+
+document.getElementById("remainingBalance").innerText="₹"+remaining;
+
+if(total>budget && budget>0){
+
+document.getElementById("budgetWarning").innerText="⚠ Budget Exceeded!";
+
+}else{
+
+document.getElementById("budgetWarning").innerText="";
+
+}
+
+updateChart();
+
+}
+
+function updateChart(){
+
+let categories={
+
+Food:0,
+Travel:0,
+Books:0,
+Entertainment:0,
+Others:0
+
+};
+
+expenses.forEach(e=>{
+
+categories[e.category]+=Number(e.amount);
+
+});
+
+let labels=Object.keys(categories);
+
+let data=Object.values(categories);
+
+if(chart){
+
+chart.destroy();
+
+}
+
+chart=new Chart(document.getElementById("expenseChart"),{
+
+type:"pie",
+
+data:{
+
+labels:labels,
+
+datasets:[{
+
+data:data
+
+}]
+
+}
+
+});
+
+}
+
+displayExpenses();
+
+</script>
+
+</body>
+</html>
